@@ -1,10 +1,10 @@
+
 import type { NextFunction, Request, Response } from "express";
 
-const allowedOrigins = [
-  "http://localhost:3000",
-  "http://127.0.0.1:3000",
-  "https://righttoaccessnepal.org.np",
-];
+const allowedOrigins = (process.env.CROSS_ORIGIN || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 const originCheck = (
   req: Request,
@@ -13,8 +13,7 @@ const originCheck = (
 ): void => {
   const origin = req.headers.origin;
 
-  // Allow requests that don't contain an Origin header.
-  // This is useful for tools such as Postman and server-to-server requests.
+  // Allow requests without an Origin header.
   if (!origin) {
     next();
     return;

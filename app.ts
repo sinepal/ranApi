@@ -1,3 +1,4 @@
+
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -20,11 +21,10 @@ import uploadRoutes from "./routes/uploadRoutes.js";
 
 const app = express();
 
-const allowedOrigins = [
-  "http://localhost:3000",
-  "http://127.0.0.1:3000",
-  "https://righttoaccessnepal.org.np",
-];
+const allowedOrigins = (process.env.CROSS_ORIGIN || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 app.use(
   cors({
@@ -32,6 +32,7 @@ app.use(
     credentials: true,
   })
 );
+
 app.use(helmet());
 app.use(express.json());
 app.use(cookieParser());
@@ -55,6 +56,7 @@ app.use("/api/contact", contactRoutes);
 app.use("/api/heroes", heroRoutes);
 app.use("/api/news", newsRoutes);
 app.use("/api/uploads", uploadRoutes);
-// Global error handler
+
 app.use(errorHandler);
+
 export default app;
